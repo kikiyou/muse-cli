@@ -248,7 +248,8 @@ muse-cli tui                                      # the full-screen app (`--demo
 muse-cli chat                                     # plain line-by-line chat
 muse-cli auth export --browser auto               # import the browser login (Firefox anywhere, Chromium on macOS)
 muse-cli threads                                  # main chat + side chats
-muse-cli history --limit 5                        # recent messages
+muse-cli history --limit 5                        # recent messages (JSON rows include `at`)
+muse-cli history --before-seq 1200 --limit 50     # older page (server max 200 per call)
 muse-cli history --thread <session-id> --limit 5  # one side chat
 muse-cli send "summarize my unread" --wait 120    # send + wait for the reply (`delivered` + `reply`)
 muse-cli send --file prompt.txt --wait 120        # long or multiline text from a file (or pipe stdin)
@@ -331,11 +332,13 @@ dependencies, which takes a few seconds once per release.
   palette. If you selected text within one message, `Ctrl+R` quotes that message
   directly. A preview sits above the message box (`Esc` cancels), and the sent
   reply shows the quoted message above its bubble.
-- Drag over message text and press `Ctrl+Shift+Insert` to copy the selection.
-  With nothing selected, the shortcut opens a message picker. On Mac keyboards
-  without Insert, use `Ctrl+K` → **Copy a message…** to open it. Copying
-  requires OSC 52 clipboard-write support in your outer terminal, including
-  over SSH. In tmux, enable `set -g allow-passthrough on` in `~/.tmux.conf`.
+- Drag over message text to copy it: the selection goes to the clipboard when
+  you let go. `Cmd+C` and `Ctrl+Shift+C` copy it again where the terminal
+  passes those keys on, and so does `Ctrl+Shift+Insert`. With nothing
+  selected, these shortcuts open a message picker, as does `Ctrl+K` →
+  **Copy a message…**. A local session writes the system clipboard directly.
+  Over SSH, copying needs OSC 52 clipboard-write support in your outer
+  terminal. In tmux, enable `set -g allow-passthrough on` in `~/.tmux.conf`.
 - `Ctrl+T` (or clicking **Call Muse** in the status bar) starts and hangs up a
   voice call to Muse over ICE-TCP. Starting needs the chat view open with no
   overlay; hanging up works anywhere. The command palette has both too. Run
